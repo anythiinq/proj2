@@ -79,9 +79,14 @@ class Map
     {
         KeyType   m_key;
         ValueType m_value;
+
+        Pair* prev;
+        Pair* next;
     };
 
-    Pair m_data[DEFAULT_MAX_ITEMS];  // the pairs in the map
+    Pair* m_head;
+    Pair* m_tail;
+    // Pair m_data[DEFAULT_MAX_ITEMS];  // the pairs in the map
     int  m_size;                     // number of pairs in the map
 
       // At any time, the elements of m_data indexed from 0 to m_size-1
