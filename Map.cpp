@@ -19,6 +19,8 @@ Map::~Map()
 bool Map::erase(const KeyType& key)
 {
     int pos = findFirstAtLeast(key);
+
+    /*
     if (pos == m_size  ||  m_data[pos].m_key != key)  // not found
         return false;
 
@@ -28,6 +30,7 @@ bool Map::erase(const KeyType& key)
         m_data[pos] = m_data[pos+1];
     m_size--;
     return true;
+    */
 }
 
 bool Map::get(const KeyType& key, ValueType& value) const
@@ -89,7 +92,7 @@ int Map::findFirstAtLeast(const KeyType& key) const
         int mid = (begin + end) / 2;
         /* You want to get to the linked list index here
         
-         Node* curr = head;
+         Pair* curr = head;
          int i = 0;
          while (curr->next != nullptr && i < mid)
          {
@@ -166,12 +169,12 @@ bool Map::doInsertOrUpdate(const KeyType& key, const ValueType& value,
      */
 }
 
-Pair* Map::indexTo(int index) 
+Pair* Map::nodeAtPos(int pos) 
 {
     Pair* curr = m_head;
     int i = 0;
 
-    while (curr->next != nullptr && i < index)
+    while (curr->next != nullptr && i < pos)
      {
         curr = curr->next;
         i++;
