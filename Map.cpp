@@ -8,6 +8,16 @@ Map::Map()
  : m_size(0)
 {}
 
+Map::Map(const Map& other) 
+{
+    m_size = other.m_size;
+}
+
+Map::~Map()
+{
+    // delete all the nodes in the linked list
+}
+
 bool Map::erase(const KeyType& key)
 {
     int pos = findFirstAtLeast(key);
