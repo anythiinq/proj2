@@ -29,16 +29,18 @@ bool Map::erase(const KeyType& key)
     for ( ; pos+1 < m_size; pos++)
         m_data[pos] = m_data[pos+1];
     m_size--;
-    return true;
     */
+    return true;
 }
 
 bool Map::get(const KeyType& key, ValueType& value) const
 {
     int pos = findFirstAtLeast(key);
+    /*
     if (pos == m_size  ||  m_data[pos].m_key != key)  // not found
         return false;
     value = m_data[pos].m_value;
+    */
     return true;
 }
 
@@ -46,13 +48,16 @@ bool Map::get(int i, KeyType& key, ValueType& value) const
 {
     if (i < 0  ||  i >= m_size)
         return false;
+    /*
     key = m_data[i].m_key;
     value = m_data[i].m_value;
+    */
     return true;
 }
 
 void Map::swap(Map& other)
 {
+    /*
       // Swap elements.  Since the only elements that matter are those up to
       // m_size and other.m_size, only they have to be moved.
 
@@ -79,6 +84,7 @@ void Map::swap(Map& other)
     int t = m_size;
     m_size = other.m_size;
     other.m_size = t;
+    */
 }
 
 int Map::findFirstAtLeast(const KeyType& key) const
@@ -90,38 +96,32 @@ int Map::findFirstAtLeast(const KeyType& key) const
     while (begin < end)
     {
         int mid = (begin + end) / 2;
-        /* You want to get to the linked list index here
         
-         Pair* curr = head;
-         int i = 0;
-         while (curr->next != nullptr && i < mid)
-         {
-            curr = curr->next;
-            i++;
-         }
-         
-         And then edit the below according to a linked list
-         
-         if (key < curr->m_key)
-            end = mid;
-         else if (curr->m_key < key)
-            begin = mid + 1;
-         else
-            return mid;
-         */
-        if (key < m_data[mid].m_key)
-            end = mid;
-        else if (m_data[mid].m_key < key)
-            begin = mid + 1;
+        Pair* curr = head;
+        int i = 0;
+        while (curr->next != nullptr && i < mid)
+        {
+           curr = curr->next;
+           i++;
+        }
+        
+        And then edit the below according to a linked list
+        
+        if (key < curr->m_key)
+           end = mid;
+        else if (curr->m_key < key)
+           begin = mid + 1;
         else
-            return mid;
+           return mid;
     }
-    return begin;
+
+   return begin;
 }
 
 bool Map::doInsertOrUpdate(const KeyType& key, const ValueType& value,
                            bool mayInsert, bool mayUpdate)
 {
+    /*
     int pos = findFirstAtLeast(key);
     if (pos < m_size  &&  m_data[pos].m_key == key)  // found
     {
@@ -141,6 +141,7 @@ bool Map::doInsertOrUpdate(const KeyType& key, const ValueType& value,
     m_data[pos].m_key = key;
     m_data[pos].m_value = value;
     m_size++;
+    */
     return true;
  
     /*
