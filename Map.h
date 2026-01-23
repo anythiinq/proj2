@@ -98,6 +98,8 @@ class Map
       // If the key is not present in the map and if mayInsert is true, insert
       // the pair if there is room.  If the key is present and mayUpdate is
       // true, update the pair with the given key.
+
+    Pair* indexTo(int index);
 };
 
 // Inline implementations
