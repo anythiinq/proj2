@@ -99,7 +99,7 @@ class Map
       // the pair if there is room.  If the key is present and mayUpdate is
       // true, update the pair with the given key.
 
-    Pair* indexTo(int index);
+    Pair* nodeAtPos(int pos);
 };
 
 // Inline implementations
