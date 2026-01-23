@@ -19,17 +19,28 @@ Map::~Map()
 bool Map::erase(const KeyType& key)
 {
     int pos = findFirstAtLeast(key);
-
-    /*
-    if (pos == m_size  ||  m_data[pos].m_key != key)  // not found
+    
+    if (pos == m_size || nodeAtPos(pos)->m_key != key)
         return false;
-
+    
       // Shift pairs left to replace the one erased
-
-    for ( ; pos+1 < m_size; pos++)
-        m_data[pos] = m_data[pos+1];
+    
+    Pair* toBeErased = nodeAtPos(pos);
+    if (m_head == m_tail) {           // one node
+        m_head = m_tail = nullptr;
+    } else if (toBeErased == m_head) {
+        toBeErased->next->prev = nullptr;
+        m_head = toBeErased->next;
+    } else if (toBeErased == m_tail) {
+        toBeErased->prev->next = nullptr;
+        m_tail = toBeErased->prev;
+    } else {
+        toBeErased->prev->next = toBeErased->next;
+        toBeErased->next->prev = toBeErased->prev;
+    }
+    delete toBeErased;
     m_size--;
-    */
+
     return true;
 }
 
@@ -97,16 +108,14 @@ int Map::findFirstAtLeast(const KeyType& key) const
     {
         int mid = (begin + end) / 2;
         
-        Pair* curr = head;
+        Pair* curr = m_head;
         int i = 0;
         while (curr->next != nullptr && i < mid)
         {
            curr = curr->next;
            i++;
         }
-        
-        And then edit the below according to a linked list
-        
+                
         if (key < curr->m_key)
            end = mid;
         else if (curr->m_key < key)
@@ -115,33 +124,48 @@ int Map::findFirstAtLeast(const KeyType& key) const
            return mid;
     }
 
-   return begin;
+    return begin;
 }
 
 bool Map::doInsertOrUpdate(const KeyType& key, const ValueType& value,
                            bool mayInsert, bool mayUpdate)
 {
-    /*
     int pos = findFirstAtLeast(key);
-    if (pos < m_size  &&  m_data[pos].m_key == key)  // found
+    if (pos < m_size && nodeAtPos(pos)->m_key == key)
     {
         if (mayUpdate)
-            m_data[pos].m_value = value;
+            nodeAtPos(pos)->m_value = value;
         return mayUpdate;
     }
-    if (!mayInsert)  // not found, and not allowed to insert
-        return false;
-    if (m_size == DEFAULT_MAX_ITEMS)  // no room to insert
-        return false;
-
+    
       // Shift pairs right to make room for the one to be inserted
-
-    for (int i = m_size; i > pos; i--)
-        m_data[i] = m_data[i-1];
-    m_data[pos].m_key = key;
-    m_data[pos].m_value = value;
+    
+    Pair* newPair = new Pair{key, value, nullptr, nullptr};
+    if (m_size == 0) {
+        m_head = newPair;
+        m_tail = newPair;
+    } else {
+        Pair* curr = nodeAtPos(pos);
+        
+        if (pos == 0) {
+            curr->prev = newPair;
+            newPair->prev = nullptr;
+            newPair->next = curr;
+            m_head = newPair;
+        } else if (pos == m_size) {
+            newPair->next = nullptr;
+            newPair->prev = curr;
+            curr->next = newPair;
+            m_tail = newPair;
+        } else {
+            newPair->next = curr;
+            newPair->prev = curr->prev;
+            curr->prev->next = newPair;
+            curr->prev = newPair;
+        }
+        
+    }
     m_size++;
-    */
     return true;
  
     /*
@@ -170,7 +194,7 @@ bool Map::doInsertOrUpdate(const KeyType& key, const ValueType& value,
      */
 }
 
-Pair* Map::nodeAtPos(int pos) 
+Map::Pair* Map::nodeAtPos(int pos)
 {
     Pair* curr = m_head;
     int i = 0;
