@@ -153,6 +153,7 @@ bool Map::doInsertOrUpdate(const KeyType& key, const ValueType& value,
         m_head = p;
     } else
     {
+        // change this because you need to insert it to maintain a least->greatest order
         Pair* curr = m_head;
         while (curr->next!=nullptr) {
             curr=curr->next;
@@ -163,4 +164,18 @@ bool Map::doInsertOrUpdate(const KeyType& key, const ValueType& value,
     }
     
      */
+}
+
+Pair* Map::indexTo(int index) 
+{
+    Pair* curr = m_head;
+    int i = 0;
+
+    while (curr->next != nullptr && i < index)
+     {
+        curr = curr->next;
+        i++;
+     }
+
+    return curr;
 }
