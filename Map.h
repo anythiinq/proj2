@@ -17,7 +17,9 @@ const int DEFAULT_MAX_ITEMS = 180;
 class Map
 {
   public:
-    Map();         // Create an empty map (i.e., one whose size() is 0).
+    Map();                    // Create an empty map (i.e., one whose size() is 0).
+    Map(const Map& other);    // Add copy constructor
+    ~Map();                   // Add destructor
 
     bool empty() const;  // Return true if the map is empty, otherwise false.
 
