@@ -122,4 +122,28 @@ bool Map::doInsertOrUpdate(const KeyType& key, const ValueType& value,
     m_data[pos].m_value = value;
     m_size++;
     return true;
+ 
+    /*
+    code for doubly linked list insert:
+
+    Pair* p = new Pair{key, value};
+    p->next = nullptr;
+
+    if (m_head == nullptr) 
+    {
+        // if empty list
+        p->prev = nullptr;
+        m_head = p;
+    } else 
+    {
+        Pair* curr = m_head;
+        while (curr->next!=nullptr) {
+            curr=curr->next;
+        }
+        
+        p->prev = curr;
+        curr->next = p;
+    }
+    
+     */
 }
