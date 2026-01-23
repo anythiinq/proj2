@@ -6,7 +6,7 @@ Map::Map()
  : m_size(0)
 {}
 
-Map::Map(const Map& other) 
+Map::Map(const Map& other)
 {
     m_size = other.m_size;
 }
@@ -87,6 +87,25 @@ int Map::findFirstAtLeast(const KeyType& key) const
     while (begin < end)
     {
         int mid = (begin + end) / 2;
+        /* You want to get to the linked list index here
+        
+         Node* curr = head;
+         int i = 0;
+         while (curr->next != nullptr && i < mid)
+         {
+            curr = curr->next;
+            i++;
+         }
+         
+         And then edit the below according to a linked list
+         
+         if (key < curr->m_key)
+            end = mid;
+         else if (curr->m_key < key)
+            begin = mid + 1;
+         else
+            return mid;
+         */
         if (key < m_data[mid].m_key)
             end = mid;
         else if (m_data[mid].m_key < key)
@@ -127,12 +146,12 @@ bool Map::doInsertOrUpdate(const KeyType& key, const ValueType& value,
     Pair* p = new Pair{key, value};
     p->next = nullptr;
 
-    if (m_head == nullptr) 
+    if (m_head == nullptr)
     {
         // if empty list
         p->prev = nullptr;
         m_head = p;
-    } else 
+    } else
     {
         Pair* curr = m_head;
         while (curr->next!=nullptr) {
