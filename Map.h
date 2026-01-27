@@ -146,4 +146,7 @@ bool Map::insertOrUpdate(const KeyType& key, const ValueType& value)
     return doInsertOrUpdate(key, value, true /* insert */, true /* update */);
 }
 
+void reassign(const Map& m, Map& result);
+bool merge(const Map& m1, const Map& m2, Map& result);
+
 #endif // MAP_INCLUDED
