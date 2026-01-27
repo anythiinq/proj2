@@ -104,7 +104,7 @@ class Map
       // the pair if there is room.  If the key is present and mayUpdate is
       // true, update the pair with the given key.
 
-    Pair* nodeAtPos(int pos);
+    Pair* nodeAtPos(int pos) const;
 };
 
 // Inline implementations
@@ -125,7 +125,7 @@ inline
 bool Map::contains(const KeyType& key) const
 {
     int pos = findFirstAtLeast(key);
-    return pos < m_size  &&  m_data[pos].m_key == key;
+    return pos < m_size  &&  nodeAtPos(pos)->m_key == key;
 }
 
 inline
