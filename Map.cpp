@@ -4,7 +4,10 @@
 
 Map::Map()
  : m_size(0)
-{}
+{
+    m_head = nullptr;
+    m_tail = nullptr;
+}
 
 Map::Map(const Map& other)          // copy constructor
 {
@@ -39,8 +42,8 @@ Map::Map(const Map& other)          // copy constructor
 Map::~Map()
 {
     Pair* curr = m_head;
-    
-    while (curr != nullptr) {
+    while (curr != nullptr)
+    {
         Pair* next = curr->next;
         delete curr;
         curr = next;
@@ -150,6 +153,9 @@ bool Map::doInsertOrUpdate(const KeyType& key, const ValueType& value,
     
       // Shift pairs right to make room for the one to be inserted
     
+    if (!mayInsert)
+        return false;
+    
     Pair* newPair = new Pair{key, value, nullptr, nullptr};
     if (m_size == 0) {
         m_head = newPair;
@@ -175,6 +181,7 @@ bool Map::doInsertOrUpdate(const KeyType& key, const ValueType& value,
         }
         
     }
+    
     m_size++;
     return true;
 }
@@ -197,52 +204,54 @@ Map::Pair* Map::nodeAtPos(int pos) const
 
 bool merg(const Map& m1, const Map&m2, Map& result)
 {
-    // if there are no keys, return true.
-    if (m1.size() == 0 && m2.size() == 0)
-        return true;
-    
-    // empty the result Map just in case it's not empty already
-    Map empty;
-    result.swap(empty);
-    
-    int i;
-    int j;
-    KeyType k1;
-    KeyType k2;
-    ValueType v1;
-    ValueType v2;
-    
-    for (i = 0; i < m1.size(); i++)
+    Map temp;        // build into temp to avoid aliasing bugs
+    bool ok = true;
+
+    KeyType k1, k2;
+    ValueType v1, v2;
+
+    // process all pairs in m1
+    for (int i = 0; i < m1.size(); i++)
     {
-        m1.get(i, k1, v1);         // initializes keytype and valuetype in m1
-        
-        for (j = 0; j < m2.size(); j++)
+        m1.get(i, k1, v1);
+
+        bool foundInM2 = false;
+        bool conflict = false;
+
+        // see if k1 exists in m2
+        for (int j = 0; j < m2.size(); j++)
         {
-            m2.get(j, k2, v2);     // initializes keytype and valuetype in m2
-            
+            m2.get(j, k2, v2);
             if (k1 == k2)
             {
+                foundInM2 = true;
                 if (v1 != v2)
-                    return false;
+                {
+                    conflict = true;   // omit this key
+                    ok = false;        // but keep going
+                }
                 break;
             }
         }
-        
-        // if m1's key doesn't exist in m2 add the key and value in m1 to the Map result
-        // OR if m1 and m2's keys and values are the same add the key and value in m1 to the Map result
-        result.insert(k1, v1);
+
+        // include if unique to m1 OR same value in both
+        if (!conflict)
+            temp.insert(k1, v1);
     }
-    
-    // add the pairs that are only in m2
-    for (j = 0; j < m2.size(); j++)
+
+    // add keys that are only in m2
+    for (int j = 0; j < m2.size(); j++)
     {
         m2.get(j, k2, v2);
-        if (!result.contains(k2)) {
-            result.insert(k2, v2);
-        }
+
+        // if m2 key not already in temp, it must be unique to m2
+        if (!temp.contains(k2) && !m1.contains(k2))
+            temp.insert(k2, v2);
     }
-    
-    return true;
+
+    // now overwrite result (clears whatever was in result before)
+    result.swap(temp);
+    return ok;
 }
 
 void reassign(const Map& m, Map& result)
