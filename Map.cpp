@@ -6,14 +6,45 @@ Map::Map()
  : m_size(0)
 {}
 
-Map::Map(const Map& other)
+Map::Map(const Map& other)          // copy constructor
 {
-    m_size = other.m_size;
+    m_head = nullptr;
+    m_tail = nullptr;
+    m_size = 0;
+
+    Pair* o_curr = other.m_head;  // this variable iterates through the values in the original list
+    Pair* curr;
+    
+    while (o_curr != nullptr)
+    {
+        Pair* n = new Pair(o_curr->m_key, o_curr->m_value, nullptr, nullptr);
+        m_size++;
+        
+        if (m_size == 1) {
+            n->prev = nullptr;
+            m_head = n;
+            m_tail = n;
+        } else {
+            n->prev = curr;
+            n->prev->next = n;
+            n->next = nullptr;
+            m_tail = n;
+        }
+        
+        curr = n;
+        o_curr = o_curr->next;
+    }
 }
 
 Map::~Map()
 {
-    // delete all the nodes in the linked list
+    Pair* curr = m_head;
+    
+    while (curr != nullptr) {
+        Pair* next = curr->next;
+        delete curr;
+        curr = next;
+    }
 }
 
 bool Map::erase(const KeyType& key)
@@ -47,11 +78,11 @@ bool Map::erase(const KeyType& key)
 bool Map::get(const KeyType& key, ValueType& value) const
 {
     int pos = findFirstAtLeast(key);
-    /*
-    if (pos == m_size  ||  m_data[pos].m_key != key)  // not found
+    
+    if (pos == m_size || nodeAtPos(pos)->m_key != key) // not found
         return false;
-    value = m_data[pos].m_value;
-    */
+    
+    value = nodeAtPos(pos)->m_value;
     return true;
 }
 
@@ -59,43 +90,22 @@ bool Map::get(int i, KeyType& key, ValueType& value) const
 {
     if (i < 0  ||  i >= m_size)
         return false;
-    /*
-    key = m_data[i].m_key;
-    value = m_data[i].m_value;
-    */
+    
+    key = nodeAtPos(i)->m_key;
+    value = nodeAtPos(i)->m_value;
+
     return true;
 }
 
 void Map::swap(Map& other)
 {
-    /*
-      // Swap elements.  Since the only elements that matter are those up to
-      // m_size and other.m_size, only they have to be moved.
-
-    int minSize = (m_size < other.m_size ? m_size : other.m_size);
-    for (int k = 0; k < minSize; k++)
-    {
-        Pair tempPair = m_data[k];
-        m_data[k] = other.m_data[k];
-        other.m_data[k] = tempPair;
-    }
-
-      // If the sizes are different, assign the remaining elements from
-      // the longer one to the shorter.
-
-    if (m_size > minSize)
-        for (int k = minSize; k < m_size; k++)
-            other.m_data[k] = m_data[k];
-    else if (other.m_size > minSize)
-        for (int k = minSize; k < other.m_size; k++)
-            m_data[k] = other.m_data[k];
-
-      // Swap sizes
-
-    int t = m_size;
+    int tempSize = m_size;
     m_size = other.m_size;
-    other.m_size = t;
-    */
+    other.m_size = tempSize;
+    
+    Pair* tempHead = m_head;
+    m_head = other.m_head;
+    other.m_head = tempHead;
 }
 
 int Map::findFirstAtLeast(const KeyType& key) const
@@ -167,34 +177,9 @@ bool Map::doInsertOrUpdate(const KeyType& key, const ValueType& value,
     }
     m_size++;
     return true;
- 
-    /*
-    code for doubly linked list insert:
-
-    Pair* p = new Pair{key, value};
-    p->next = nullptr;
-
-    if (m_head == nullptr)
-    {
-        // if empty list
-        p->prev = nullptr;
-        m_head = p;
-    } else
-    {
-        // change this because you need to insert it to maintain a least->greatest order
-        Pair* curr = m_head;
-        while (curr->next!=nullptr) {
-            curr=curr->next;
-        }
-        
-        p->prev = curr;
-        curr->next = p;
-    }
-    
-     */
 }
 
-Map::Pair* Map::nodeAtPos(int pos)
+Map::Pair* Map::nodeAtPos(int pos) const
 {
     Pair* curr = m_head;
     int i = 0;
@@ -206,4 +191,83 @@ Map::Pair* Map::nodeAtPos(int pos)
      }
 
     return curr;
+}
+
+// non-member functions reassign and merge
+
+bool merg(const Map& m1, const Map&m2, Map& result)
+{
+    // if there are no keys, return true.
+    if (m1.size() == 0 && m2.size() == 0)
+        return true;
+    
+    // empty the result Map just in case it's not empty already
+    Map empty;
+    result.swap(empty);
+    
+    int i;
+    int j;
+    KeyType k1;
+    KeyType k2;
+    ValueType v1;
+    ValueType v2;
+    
+    for (i = 0; i < m1.size(); i++)
+    {
+        m1.get(i, k1, v1);         // initializes keytype and valuetype in m1
+        
+        for (j = 0; j < m2.size(); j++)
+        {
+            m2.get(j, k2, v2);     // initializes keytype and valuetype in m2
+            
+            if (k1 == k2)
+            {
+                if (v1 != v2)
+                    return false;
+                break;
+            }
+        }
+        
+        // if m1's key doesn't exist in m2 add the key and value in m1 to the Map result
+        // OR if m1 and m2's keys and values are the same add the key and value in m1 to the Map result
+        result.insert(k1, v1);
+    }
+    
+    // add the pairs that are only in m2
+    for (j = 0; j < m2.size(); j++)
+    {
+        m2.get(j, k2, v2);
+        if (!result.contains(k2)) {
+            result.insert(k2, v2);
+        }
+    }
+    
+    return true;
+}
+
+void reassign(const Map& m, Map& result)
+{
+    Map temp;
+    
+    if (m.size() == 0) {
+        result.swap(temp);
+        return;
+    }
+    
+    KeyType k;
+    ValueType v;
+    int i;
+    
+    m.get(0, k, v);
+    KeyType firstkey = k;
+    ValueType lastvalue = v;
+    
+    for (i = 1; i < m.size(); i++) {
+        m.get(i, k, v);
+        temp.insert(k, lastvalue);
+        lastvalue = v;
+    }
+    
+    temp.insert(firstkey, lastvalue);
+    result.swap(temp);                  // ensures that result and temp are different and don't refer to the same object
 }
