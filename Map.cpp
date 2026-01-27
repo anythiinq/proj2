@@ -215,7 +215,6 @@ bool merg(const Map& m1, const Map&m2, Map& result)
     {
         m1.get(i, k1, v1);
 
-        bool foundInM2 = false;
         bool conflict = false;
 
         // see if k1 exists in m2
@@ -224,7 +223,6 @@ bool merg(const Map& m1, const Map&m2, Map& result)
             m2.get(j, k2, v2);
             if (k1 == k2)
             {
-                foundInM2 = true;
                 if (v1 != v2)
                 {
                     conflict = true;   // omit this key
